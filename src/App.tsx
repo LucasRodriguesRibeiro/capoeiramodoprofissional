@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { Check, X, ShieldCheck, Zap, Target, Flame, Award, Star, Lock, ChevronDown } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Check, X, ShieldCheck, Zap, Target, Flame, Award, Star, Lock, ChevronDown, Clock, Gift } from 'lucide-react';
 
 /* ── helpers ── */
 const XPBar = ({ label, value, color }: { label: string; value: number; color: string }) => (
@@ -63,7 +64,22 @@ const LevelCard = ({
   </motion.div>
 );
 
+function useCountdown(totalSeconds: number) {
+  const [seconds, setSeconds] = useState(totalSeconds);
+  useEffect(() => {
+    const id = setInterval(() => setSeconds(s => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return { h, m, s };
+}
+
 export default function App() {
+  const timer = useCountdown(3 * 3600 + 47 * 60); // 3h47min
+  const pad = (n: number) => String(n).padStart(2, '0');
+
   const scrollToCheckout = () => {
     document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -323,42 +339,62 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── CAPA + O QUE LEVA ── */}
+      {/* ── CAPA + O QUE LEVA + BÔNUS ── */}
       <section className="px-6 py-20" style={{ background: '#0e0904', borderTop: '1px solid #f9731615' }}>
-        <div className="max-w-3xl mx-auto flex flex-col md:flex-row items-center gap-14">
-          {/* capa com brilho */}
-          <div className="shrink-0 relative">
-            <div className="absolute -inset-4 rounded-2xl opacity-30 blur-2xl"
-              style={{ background: 'radial-gradient(circle,#f97316,transparent)' }} />
-            <motion.img
-              src="/imagens/capalivro.png"
-              alt="Capa do Guia Prático de Mobilidade e Força para Capoeira"
-              className="relative w-52 md:w-60 rounded-2xl"
-              style={{
-                boxShadow: '0 20px 60px #f9731630, 0 0 0 1px #f9731620',
-                transform: 'perspective(800px) rotateY(-8deg)',
-                transition: 'transform 0.3s ease',
-              }}
-              whileHover={{ rotateY: 0 } as any}
-            />
-          </div>
-          {/* detalhes */}
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#f97316' }}>Recompensa desbloqueada</span>
-            <h2 className="text-2xl font-black mt-2 mb-6" style={{ color: '#f5d78e' }}>O que você leva</h2>
-            <ul className="space-y-4">
-              {[
-                { icon: '📄', text: 'PDF Digital — leia no celular, tablet ou PC' },
-                { icon: '⚡', text: 'Acesso imediato após a compra' },
-                { icon: '📌', text: 'Linguagem direta, sem enrolação' },
-                { icon: '🔁', text: 'Consult sempre que precisar — sem prazo' },
-              ].map((item, i) => (
-                <li key={i} className="flex items-center gap-3 text-sm" style={{ color: '#a07840' }}>
-                  <span className="text-lg">{item.icon}</span>
-                  {item.text}
-                </li>
-              ))}
-            </ul>
+        <div className="max-w-4xl mx-auto">
+          <div className="flex flex-col md:flex-row items-start gap-14">
+            {/* capa com brilho */}
+            <div className="shrink-0 relative mx-auto md:mx-0">
+              <div className="absolute -inset-4 rounded-2xl opacity-30 blur-2xl"
+                style={{ background: 'radial-gradient(circle,#f97316,transparent)' }} />
+              <motion.img
+                src="/imagens/capalivro.png"
+                alt="Capa do Guia Prático de Mobilidade e Força para Capoeira"
+                className="relative w-52 md:w-60 rounded-2xl"
+                style={{
+                  boxShadow: '0 20px 60px #f9731630, 0 0 0 1px #f9731620',
+                  transform: 'perspective(800px) rotateY(-8deg)',
+                  transition: 'transform 0.3s ease',
+                }}
+                whileHover={{ rotateY: 0 } as any}
+              />
+            </div>
+            {/* detalhes */}
+            <div className="flex-1">
+              <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#f97316' }}>Recompensa desbloqueada</span>
+              <h2 className="text-2xl font-black mt-2 mb-4" style={{ color: '#f5d78e' }}>Tudo que você leva hoje</h2>
+
+              {/* item principal */}
+              <div className="p-4 rounded-xl mb-3" style={{ background: '#140d04', border: '1px solid #f9731630' }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: '#f97316' }}>Item principal</p>
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">📘</span>
+                  <div>
+                    <p className="font-black text-sm" style={{ color: '#f5d78e' }}>Guia Prático de Mobilidade e Força</p>
+                    <p className="text-xs" style={{ color: '#7a6040' }}>PDF Digital • Acesso imediato • Sem prazo</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* bônus */}
+              <p className="text-xs font-bold uppercase tracking-wider mb-2 mt-4" style={{ color: '#fbbf24' }}>🎁 Bônus exclusivos (incluso)</p>
+              <div className="space-y-2">
+                {[
+                  { icon: '🗓️', title: 'Plano de 4 Semanas', desc: 'Cronograma pronto pra montar sua rotina de treino' },
+                  { icon: '�', title: 'Lista dos 10 Exercícios Essenciais', desc: 'Os movimentos que mais impactam o seu jogo' },
+                  { icon: '�', title: 'Checklist de Aquecimento', desc: 'Sequência rápida pra fazer antes de qualquer roda' },
+                ].map((b, i) => (
+                  <div key={i} className="flex items-start gap-3 p-3 rounded-lg" style={{ background: '#1a1006', border: '1px solid #fbbf2420' }}>
+                    <span className="text-xl shrink-0">{b.icon}</span>
+                    <div>
+                      <p className="text-xs font-black" style={{ color: '#f5d78e' }}>{b.title}</p>
+                      <p className="text-xs" style={{ color: '#6a503a' }}>{b.desc}</p>
+                    </div>
+                    <span className="ml-auto text-xs font-bold shrink-0" style={{ color: '#4ade80' }}>GRÁTIS</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -371,25 +407,73 @@ export default function App() {
           style={{ background: 'radial-gradient(circle,#f97316,transparent)' }} />
 
         <div className="relative max-w-xl mx-auto">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <Award className="w-6 h-6" style={{ color: '#fbbf24' }} />
-            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#fbbf24' }}>Oferta especial</span>
-          </div>
-          <h2 className="text-4xl font-black mb-4" style={{ color: '#f5d78e' }}>Invista na sua capoeira.</h2>
-          <p className="mb-10 text-base" style={{ color: '#7a6040' }}>
+
+          {/* banner urgência */}
+          <motion.div
+            animate={{ scale: [1, 1.02, 1] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest mb-6"
+            style={{ background: '#7f1d1d', border: '1px solid #ef444460', color: '#fca5a5' }}
+          >
+            🔥 OFERTA RELÂMPAGO — APENAS HOJE!
+          </motion.div>
+
+          <h2 className="text-4xl font-black mb-3" style={{ color: '#f5d78e' }}>Invista na sua capoeira.</h2>
+          <p className="mb-8 text-base" style={{ color: '#7a6040' }}>
             Menos que uma mensalidade.<br />Mais clareza pra anos de jogo.
           </p>
 
+          {/* countdown */}
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <Clock className="w-4 h-4 shrink-0" style={{ color: '#f97316' }} />
+            <span className="text-xs uppercase tracking-widest" style={{ color: '#7a6040' }}>Oferta expira em:</span>
+            <div className="flex gap-2">
+              {[{ v: pad(timer.h), l: 'h' }, { v: pad(timer.m), l: 'm' }, { v: pad(timer.s), l: 's' }].map(({ v, l }) => (
+                <div key={l} className="flex flex-col items-center">
+                  <span className="text-xl font-black tabular-nums px-3 py-1 rounded-lg"
+                    style={{ background: '#140d04', border: '1px solid #f9731640', color: '#f97316' }}>{v}</span>
+                  <span className="text-xs mt-1" style={{ color: '#5a4020' }}>{l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* preço */}
-          <div className="mb-10">
+          <div className="mb-8">
             <div className="inline-block px-8 py-6 rounded-2xl"
-              style={{ background: '#140d04', border: '1px solid #f9731640' }}>
-              <p className="text-xs uppercase tracking-widest mb-2" style={{ color: '#7a6040' }}>Hoje por apenas</p>
+              style={{ background: '#140d04', border: '2px solid #f9731650' }}>
+              <p className="text-xs uppercase tracking-widest mb-1" style={{ color: '#7a6040' }}>De</p>
+              <p className="text-2xl font-black line-through mb-1" style={{ color: '#4a3020' }}>R$ 47,00</p>
+              <p className="text-xs uppercase tracking-widest mb-2" style={{ color: '#f97316' }}>Por apenas hoje</p>
               <span className="text-6xl font-black" style={{
                 background: 'linear-gradient(90deg,#f97316,#fbbf24)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'
               }}>R$ 7,00</span>
+              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                style={{ background: '#14340a', color: '#4ade80', border: '1px solid #4ade8030' }}>
+                🏷️ Você economiza R$ 40,00
+              </div>
               <p className="text-xs mt-2" style={{ color: '#5a4020' }}>Pagamento único • Acesso imediato</p>
+            </div>
+          </div>
+
+          {/* resumo do que leva */}
+          <div className="text-left mb-8 p-4 rounded-xl" style={{ background: '#0e0904', border: '1px solid #f9731620' }}>
+            <p className="text-xs font-bold uppercase tracking-wider mb-3 text-center" style={{ color: '#fbbf24' }}>
+              <Gift className="w-3.5 h-3.5 inline mr-1" />Tudo incluso nessa oferta
+            </p>
+            <div className="space-y-2">
+              {[
+                '📘 Guia Prático de Mobilidade e Força',
+                '🗓️ Plano de Treino de 4 Semanas',
+                '🔥 Lista dos 10 Exercícios Essenciais',
+                '📋 Checklist de Aquecimento para a Roda',
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-2 text-xs" style={{ color: '#a07840' }}>
+                  <Check className="w-3.5 h-3.5 shrink-0" style={{ color: '#4ade80' }} />
+                  {item}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -397,17 +481,19 @@ export default function App() {
             href="https://pay.kiwify.com.br/0BbhJbH"
             target="_blank"
             rel="noopener noreferrer"
-            whileHover={{ scale: 1.05, boxShadow: '0 0 40px #f9731650' }}
+            whileHover={{ scale: 1.05, boxShadow: '0 0 50px #f9731660' }}
             whileTap={{ scale: 0.97 }}
-            className="inline-block w-full md:w-auto px-10 py-5 rounded-full font-black text-xl text-white mb-6 no-underline"
-            style={{ background: 'linear-gradient(135deg,#f97316,#fbbf24)', boxShadow: '0 0 25px #f9731640' }}
+            className="inline-block w-full md:w-auto px-10 py-5 rounded-full font-black text-xl text-white mb-4 no-underline"
+            style={{ background: 'linear-gradient(135deg,#f97316,#fbbf24)', boxShadow: '0 0 30px #f9731650' }}
           >
-            🥋 Quero o Guia Prático — R$ 7,00
+            🥋 QUERO GARANTIR POR R$ 7,00 AGORA
           </motion.a>
+
+          <p className="text-xs mb-4" style={{ color: '#5a3a20' }}>⚡ Acesso imediato após o pagamento</p>
 
           <div className="flex items-center justify-center gap-2 text-xs" style={{ color: '#4a3020' }}>
             <ShieldCheck className="w-4 h-4" style={{ color: '#f9731650' }} />
-            Compra 100% Segura • Garantia de 7 dias
+            Compra 100% Segura • Garantia de 7 dias sem perguntas
           </div>
         </div>
       </section>
